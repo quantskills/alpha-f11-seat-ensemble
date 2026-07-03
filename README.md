@@ -30,7 +30,7 @@
 | **V3 反转** | 席位集中度水平越高 → 反转压力越大 | 高集中 = 拥挤 = 危险 |
 | **INC 动量** | 前 5 席位净持仓变化持续同向 → 趋势确认 | 资金在持续流入/流出 |
 
-两组件通过 `control_quality` + `dominant_cr5` 驱动动态加权，在集中度高时多配反转，集中度低时多配动量。该版本已通过第三方审计，审计评分从 60/100 的问题状态推进到全部问题已修复；F13 子信号已完整内联，无外部依赖。
+两组件通过 `control_quality` + `dominant_cr5` 驱动动态加权，在集中度高时多配反转，集中度低时多配动量。
 
 ---
 
@@ -85,18 +85,11 @@ python3 scripts/build_parquet.py
 
 ---
 
-## 🔬 研究版本与检验边界
+## 🔬 研究边界
 
-知识库 `f11-empirical-report.md` 记录的旧版 F11 曾被否决：旧版在 2024-10 至 2025-06、57 个活跃商品期货品种样本上，Raw RankIC 为 -0.023（p=0.04），但在控制 `CR5`、`HHI`、`vol_20d`、5 日动量、量比、基差代理后，F11 正交残差 RankIC 为 -0.009，t-stat=-0.53，p=0.60。结论是 Raw IC 显著主要来自已有集中度、波动率和动量变量的解释，不提供稳定增量信息。
+早期单一集中度版本在旧样本中未显示稳定增量信息：在控制 `CR5`、`HHI`、波动率、动量、量比和基差代理后，正交残差 RankIC 不显著。
 
-当前 README 展示的 `IC=0.022`、`Sharpe=0.339` 是重构后的 `F11_SEAT_ENSEMBLE_20d` 结果，不是旧版被否决因子的延续。新版关键改动包括：
-
-- 将“集中度越高越看多”的方向修正为拥挤反转逻辑，即高集中度对应未来反转压力。
-- 引入前 5 席位净持仓变化的 INC 动量信号，用资金流持续性补充单纯集中度水平。
-- 使用 `control_quality` 与 `dominant_cr5` 动态加权，在高集中环境偏向反转，在低集中环境保留动量确认。
-- 内联 F13 子信号并完成第三方审计问题修复，减少外部依赖和口径漂移。
-
-增量信息边界：本仓库当前回测摘要是品种内时序 Raw IC 与等权诊断组合表现，尚未在新版 `F11_SEAT_ENSEMBLE_20d` 上重新完成同口径的控制变量正交残差检验。因此当前版本只能说明重构后信号在样本内具备正向诊断表现，不能直接声明其相对 `CR5`、`HHI`、波动率、动量、量比、基差代理等变量已经提供统计显著的独立增量信息。若用于多因子生产，应重新执行控制变量后的残差 IC / 分组回归 / 稳健性检验。
+当前 `F11_SEAT_ENSEMBLE_20d` 使用集中度反转与净持仓增量动量的动态组合，README 中的 `IC=0.022`、`Sharpe=0.339` 反映该组合在当前样本内的诊断表现。若用于多因子生产，应重新执行控制变量后的残差 IC、分组回归与稳健性检验。
 
 ---
 
@@ -141,7 +134,7 @@ alpha-f11-seat-ensemble/
 ├── SKILL.md
 ├── README.md
 ├── LICENSE
-├── factor_f11_seat_ensemble_20d.parquet    ← 开发因子 sample
+├── factor_f11_seat_ensemble_20d.parquet    ← 因子 sample
 ├── 数据库.parquet                           ← 生产 15 列 sample
 ├── scripts/
 │   ├── factor.py
@@ -182,8 +175,6 @@ GNU General Public License v3.0. See [LICENSE](LICENSE).
 # 🏗️ F11 Seat Concentration + Incremental Ensemble
 
 > Transform futures seat-level position ranking data into directional trading signals. High seat concentration = reversal pressure; persistent net position change = momentum confirmation. Dynamic concentration-driven weighting produces per-symbol time-series alpha.
-
-This version has passed third-party audit review: the initial 60/100 issue set has been fully remediated. The F13 sub-signal is fully inlined and has no external dependency.
 
 | Metric | Value |
 |---|---:|
