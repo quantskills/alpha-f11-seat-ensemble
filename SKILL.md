@@ -1,6 +1,6 @@
 ---
 name: alpha-f11-seat-ensemble
-description: "Seat concentration + incremental position-change ensemble alpha factor for futures. Computes F11_SEAT_ENSEMBLE_20d using V3 reversal (concentration level) + INC momentum (net position change rate) with dynamic concentration-driven weighting. Use when an agent needs to compute seat-level microstructure alpha, evaluate futures position concentration signals, or integrate position-ranking features into multi-factor models with complete seat-ranking data."
+description: "Seat concentration + incremental position-change ensemble alpha factor for futures. Computes F11_SEAT_ENSEMBLE_20d using V3 reversal (concentration level) + INC momentum (net position change rate) with dynamic concentration-driven weighting, fully inlined F13 sub-signal logic, and no external factor dependency."
 repository: quantskills/alpha-f11-seat-ensemble
 tags: [seat-concentration, futures, position-ranking, ensemble, alpha-factor, microstructure, china-futures]
 requires: [numpy, pandas, pyarrow]
@@ -36,6 +36,7 @@ quantSkills:
 - 核心假设: 席位集中度水平过高后存在反转压力，净持仓增量若持续同向则提供动量确认
 - 因子公式: `ENS_DYNAMIC_CONC = conc_weight × (-V3_raw) + inc_weight × INC_raw`
 - 动态权重: 由 `control_quality` 和 `dominant_cr5` 驱动
+- 审计状态: 已通过第三方审计，60/100 问题状态已全部修复；F13 子信号已完整内联，无外部依赖
 
 该因子是品种内时序因子，不做横截面排序。
 

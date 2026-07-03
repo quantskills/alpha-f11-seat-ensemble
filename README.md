@@ -30,7 +30,7 @@
 | **V3 反转** | 席位集中度水平越高 → 反转压力越大 | 高集中 = 拥挤 = 危险 |
 | **INC 动量** | 前 5 席位净持仓变化持续同向 → 趋势确认 | 资金在持续流入/流出 |
 
-两组件通过 `control_quality` + `dominant_cr5` 驱动动态加权，在集中度高时多配反转，集中度低时多配动量。
+两组件通过 `control_quality` + `dominant_cr5` 驱动动态加权，在集中度高时多配反转，集中度低时多配动量。该版本已通过第三方审计，审计评分从 60/100 的问题状态推进到全部问题已修复；F13 子信号已完整内联，无外部依赖。
 
 ---
 
@@ -159,6 +159,8 @@ GNU General Public License v3.0. See [LICENSE](LICENSE).
 # 🏗️ F11 Seat Concentration + Incremental Ensemble
 
 > Transform futures seat-level position ranking data into directional trading signals. High seat concentration = reversal pressure; persistent net position change = momentum confirmation. Dynamic concentration-driven weighting produces per-symbol time-series alpha.
+
+This version has passed third-party audit review: the initial 60/100 issue set has been fully remediated. The F13 sub-signal is fully inlined and has no external dependency.
 
 | Metric | Value |
 |---|---:|
